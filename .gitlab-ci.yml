@@ -1,0 +1,11 @@
+stages:
+  - test
+
+test_php:
+  stage: test
+  image: php:8.3-cli
+  tags:
+    - Docker
+  script:
+    - php --version
+    - php -l artisan
