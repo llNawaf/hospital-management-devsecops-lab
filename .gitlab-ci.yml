@@ -39,8 +39,8 @@ build_deploy:
       test "$APP_KEY" = "$(docker exec "$app_id" printenv APP_KEY)"
       test "$DB_PASSWORD" = "$(docker exec "$app_id" printenv DB_PASSWORD)"
       echo "Environment validation passed"
-    - docker compose -p hospital-lab build app web
-    - docker compose -p hospital-lab up -d --no-deps --no-build --pull never app web
+    - docker compose -p hospital-lab build app nginx
+    - docker compose -p hospital-lab up -d --no-deps --no-build --pull never app nginx
     - docker compose -p hospital-lab ps
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'
