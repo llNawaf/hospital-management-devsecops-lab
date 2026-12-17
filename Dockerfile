@@ -1,5 +1,4 @@
-FROM php:8.3-fpm
-
+FROM php:8.3-fpm AS app
 WORKDIR /var/www/html
 
 RUN apt-get update && apt-get install -y \
@@ -20,3 +19,7 @@ RUN chown -R www-data:www-data storage bootstrap/cache
 EXPOSE 9000
 
 CMD ["php-fpm"]
+FROM nginx:alpine AS web
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=app /var/www/html/public /var/www/html/public

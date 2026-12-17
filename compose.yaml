@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: http://localhost:8080/
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: hospital
+      DB_USERNAME: hospital
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - db
+
+  nginx:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: hospital
+      MYSQL_USER: hospital
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - hospital-db:/var/lib/mysql
+
+volumes:
+  hospital-db:

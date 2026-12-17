@@ -1,6 +1,7 @@
 stages:
   - test
   - build
+  - deploy
 
 test_php:
   stage: test
@@ -20,3 +21,26 @@ check_docker:
     - docker version
     - docker compose version
     - docker ps
+
+build_deploy:
+  stage: deploy
+  image: docker:cli
+  tags:
+    - Docker
+  resource_group: hospital-lab
+  script:
+    - |
+      set -eu
+      test -n "$APP_KEY"
+      test -n "$DB_PASSWORD"
+      test -n "$DB_ROOT_PASSWORD"
+      app_id=$(docker compose -p hospital-lab ps -q app)
+      test -n "$app_id"
+      test "$APP_KEY" = "$(docker exec "$app_id" printenv APP_KEY)"
+      test "$DB_PASSWORD" = "$(docker exec "$app_id" printenv DB_PASSWORD)"
+      echo "Environment validation passed"
+    - docker compose -p hospital-lab build app web
+    - docker compose -p hospital-lab up -d --no-deps --no-build --pull never app web
+    - docker compose -p hospital-lab ps
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'
