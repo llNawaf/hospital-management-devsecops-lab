@@ -1,5 +1,6 @@
 stages:
   - test
+  - build
 
 test_php:
   stage: test
@@ -9,3 +10,13 @@ test_php:
   script:
     - php --version
     - php -l artisan
+
+check_docker:
+  stage: build
+  image: docker:cli
+  tags:
+    - Docker
+  script:
+    - docker version
+    - docker compose version
+    - docker ps
