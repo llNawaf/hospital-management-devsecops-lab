@@ -65,6 +65,7 @@ Route::middleware(['auth', 'checksuperadmin'])->group(function () {
 
 
 
-Auth::routes();
+// Staff accounts are created by the seeder or an administrator, not by visitors.
+Auth::routes(['register' => false]);
 
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');

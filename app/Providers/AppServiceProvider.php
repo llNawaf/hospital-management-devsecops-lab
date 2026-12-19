@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\checksuperadmin;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // Livewire 2 only re-runs "persistent" middleware on component updates.
+        Livewire::addPersistentMiddleware([checksuperadmin::class]);
     }
 }

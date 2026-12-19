@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,21 +21,10 @@ class DatabaseSeeder extends Seeder
         Storage::disk('public')->put('doctor.png', config('app.url').'images/doctor.png');
 
         $this->call(RoleSeeder::class);
-        User::create([
-            'name' =>'tauseed zaman',
-            'email' =>'tauseed@test.com',
-            'password' =>bcrypt('tauseed'),
-            'role_id'=>1,
-            'created_at' =>now(),
-        ]);
-
-        User::create([
-            'name' =>'accountant',
-            'email' =>'accountant@gmail.com',
-            'password' =>bcrypt('password'),
-            'role_id'=>2,
-            'created_at' =>now(),
-        ]);
+        // No default passwords: set ADMIN_PASSWORD / ACCOUNTANT_PASSWORD,
+        // otherwise a random one is generated and printed once.
+        $this->createStaff('Administrator', env('ADMIN_EMAIL', 'admin@example.com'), env('ADMIN_PASSWORD'), 1);
+        $this->createStaff('Accountant', env('ACCOUNTANT_EMAIL', 'accountant@example.com'), env('ACCOUNTANT_PASSWORD'), 2);
 
         // User::create([
         //     'name' =>'store employeer',
@@ -72,5 +62,20 @@ class DatabaseSeeder extends Seeder
             ]);
 
         // \App\Models\User::factory(10)->create();
+    }
+
+    private function createStaff(string $name, string $email, ?string $password, int $roleId): void
+    {
+        if (! $password) {
+            $password = Str::random(20);
+            $this->command->warn("Generated password for {$email}: {$password}");
+        }
+
+        User::forceCreate([
+            'name' => $name,
+            'email' => $email,
+            'password' => bcrypt($password),
+            'role_id' => $roleId,
+        ]);
     }
 }

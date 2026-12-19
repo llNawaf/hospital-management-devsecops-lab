@@ -16,10 +16,8 @@ class checksuperadmin
      */
     public function handle(Request $request, Closure $next)
     {
-        // if (Auth::user()->is_super_admin == true) {
-            return $next($request);
-        // }else{
-        //     return abort('404');
-        // }
+        abort_unless(optional(optional($request->user())->role)->name === 'admin', 403);
+
+        return $next($request);
     }
 }
