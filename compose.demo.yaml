@@ -1,0 +1,6 @@
+# Local demo only: installs dev dependencies so the database can be seeded with fake data.
+services:
+  app:
+    build:
+      args:
+        COMPOSER_FLAGS: ""

@@ -3,6 +3,7 @@ services:
     build:
       context: .
       target: app
+    restart: unless-stopped
     environment:
       APP_ENV: local
       APP_DEBUG: "false"
@@ -14,20 +15,27 @@ services:
       DB_DATABASE: hospital
       DB_USERNAME: hospital
       DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - uploads:/var/www/html/storage/app/public
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   nginx:
     build:
       context: .
       target: web
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8080:80"
+    volumes:
+      - uploads:/var/www/html/storage/app/public:ro
     depends_on:
       - app
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: hospital
       MYSQL_USER: hospital
@@ -35,6 +43,13 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
       - hospital-db:/var/lib/mysql
+    healthcheck:
+      # TCP, not the socket: the first-run temporary server does not listen on TCP.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
 volumes:
   hospital-db:
+  uploads:
