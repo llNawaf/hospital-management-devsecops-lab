@@ -27,14 +27,13 @@ Captured from the Compose stack in this repository, using generated and syntheti
 flowchart LR
     dev[git push] --> gl[GitLab repository]
     gl --> runner[Self-hosted GitLab Runner<br/>Docker executor]
-    runner -->|test, build, up| host[(Docker host)]
-    subgraph host_net[Compose project on the host]
+    runner -->|build and deploy| stack
+    subgraph stack[Compose project on the Docker host]
         nginx[nginx<br/>127.0.0.1:8080] -->|FastCGI :9000| app[app<br/>PHP-FPM + Laravel]
         app --> db[(MySQL)]
         app --- up[[uploads volume]]
         nginx ---|read-only| up
     end
-    host --- host_net
 ```
 
 One multi-stage [Dockerfile](Dockerfile) produces both runtime images: `app` (PHP-FPM with production Composer dependencies) and `web` (NGINX with only the `public/` directory). A separate `test` stage runs PHPUnit and is skipped by normal builds.
