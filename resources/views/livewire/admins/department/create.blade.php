@@ -22,7 +22,7 @@
                             New Department</div>
                         <div class="form-group">
                             <label for="Name">Name</label>
-                            <input type="text" name="Name" wire:model="name" placeholder="Enter Name"
+                            <input type="text" name="Name" wire:model.blur="name" placeholder="Enter Name"
                                 class="form-control" required />
                             @error('name')
                                 <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
@@ -106,3 +106,5 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>

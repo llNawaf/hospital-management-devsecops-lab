@@ -1,13 +1,13 @@
 # Hospital Management System: containerized deployment and CI/CD lab
 
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-8-FF2D20?logo=laravel&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
 ![NGINX](https://img.shields.io/badge/NGINX-009639?logo=nginx&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![GitLab CI](https://img.shields.io/badge/GitLab_CI%2FCD-FC6D26?logo=gitlab&logoColor=white)
 
-A DevSecOps lab built around an existing Laravel application. I containerized it, wrote a GitLab CI/CD pipeline that deploys it through a self-hosted runner, fixed the problems that appeared when it moved to Linux, and closed an access-control hole in the admin panel.
+A DevSecOps lab built around an existing Laravel application. I containerized it, wrote a GitLab CI/CD pipeline that deploys it through a self-hosted runner, fixed the problems that appeared when it moved to Linux, closed an access-control hole in the admin panel and moved it from end-of-life Laravel 8 to Laravel 13.
 
 **The application itself is not my work.** It is [tauseedzaman/hospitalMS](https://github.com/tauseedzaman/hospitalMS) (see the [original README](docs/upstream/README.md)). This fork keeps the upstream history; my changes are the commits on top of it.
 
@@ -20,6 +20,8 @@ Captured from the Compose stack in this repository, using generated and syntheti
 | ![Public home page](docs/images/home.jpg) | ![Admin dashboard with record counts](docs/images/dashboard.png) |
 | **Patients** | **Rooms** |
 | ![Patient list with synthetic records](docs/images/patients.png) | ![Room availability table](docs/images/rooms.png) |
+
+![Appointments page with synthetic appointments](docs/images/appointments.png)
 
 ## Architecture
 
@@ -44,9 +46,9 @@ Defined in [.gitlab-ci.yml](.gitlab-ci.yml).
 
 | Job | What it does |
 |---|---|
-| `unit_tests` | Builds the `test` stage, which runs PHPUnit including the access-control tests |
+| `unit_tests` | Builds the `test` stage, which runs PHPUnit: every admin page, form actions and access control |
 | `secret_scan` | Runs gitleaks over the full Git history |
-| `dependency_audit` | `composer audit`; reports without blocking (see [Dependencies](#dependencies)) |
+| `dependency_audit` | `composer audit` on production dependencies; an advisory fails the pipeline |
 | `check_docker` | Confirms the runner can reach Docker and Compose |
 | `build_deploy` | Only on the protected `main` branch: validates variables, builds, recreates `app` and `nginx`, then smoke-tests a PHP page through NGINX |
 
@@ -63,11 +65,16 @@ The pipeline runs on GitLab (in a private project). The first version ran on 17 
 | Pages failing only on Linux | Class references did not match file-name case (PSR-4 autoloading is case-sensitive there) | Corrected file names and references |
 | Uploaded images returned 404 | NGINX and PHP-FPM had separate filesystems | Shared `uploads` volume, mounted read-only in NGINX |
 | Public pages returned 500 on an empty database | Views assumed seeded settings | Added defaults |
+| Nurses and Appointments pages returned 500 | Code referenced a nurse model and table that never existed | Nurses are now read from staff records; appointments use the real columns |
+| Public booking, newsletter signup, birth and operation reports did not save | Wrong field names, a missing import, a status set to the doctor's id | Fixed each and added a test for it |
+| After the upgrade, a second form action on an admin page failed | 21 views had unclosed elements, so the page update removed Livewire's script tag | Closed them and added a test that counts them |
 
 ## Security
 
-- **Broken access control, fixed.** The `checksuperadmin` middleware had its check commented out, so any signed-in user could open the admin panel. I confirmed it against the running app (the accountant account got `200` on `/admin/dashboard`), restored the check, registered it as Livewire persistent middleware, and added [tests](tests/Feature/AdminAccessTest.php). The same request now returns `403`.
+- **Broken access control, fixed.** The `checksuperadmin` middleware had its check commented out, so any signed-in user could open the admin panel. I confirmed it against the running app (the accountant account got `200` on `/admin/dashboard`), restored the check, registered it as Livewire persistent middleware, and added tests for [page access](tests/Feature/AdminAccessTest.php) and for [component actions](tests/Feature/LivewireAuthorizationTest.php), which are separate requests. The same request now returns `403`.
 - Public registration is disabled.
+- Uploads must be real images; SVG is refused because it can carry script.
+- The unused token-authenticated API route and guard are removed.
 - The seeder no longer creates accounts with hard-coded passwords.
 - NGINX executes only `index.php`, hides its version and sets basic security headers.
 - `APP_KEY` and database passwords are masked, protected GitLab CI/CD variables. None are committed.
@@ -77,7 +84,15 @@ The runner's jobs control the host's Docker daemon, which is effectively root on
 
 ### Dependencies
 
-Laravel 8 is end of life. Updating packages within the existing version constraints reduced `composer audit --no-dev` from advisories in 16 packages to 39 advisories in 3 (`laravel/framework`, `league/flysystem`, `nesbot/carbon`), including one critical. Clearing them needs a major framework upgrade, which is outside this lab. Do not expose this application to the internet.
+The project arrived on Laravel 8, which is end of life.
+
+| Stage | `composer audit --no-dev` |
+|---|---|
+| As forked | 122 advisories in 16 packages |
+| Updated within Laravel 8 | 39 in 3 packages, including one critical |
+| Laravel 13 and Livewire 3 | none found (19 December 2026) |
+
+The upgrade changed no database schema. Sessions from the old version are not carried over, so users sign in again. To roll back, redeploy the previous images; the database stays as it is.
 
 ## Run it locally
 
@@ -112,7 +127,9 @@ docker build --target test .
 
 ## Known limitations
 
-- The Nurses and Appointments admin pages return `500`: upstream references a nurse model and table that were never added.
+- Bills record a patient and a status only: the form asks for amounts that the upstream schema has no columns for.
+- One upstream script on the public pages logs `exports is not defined`.
+- No rate limiting on the public contact, newsletter and booking forms.
 - The accountant role has no pages of its own.
 - No TLS, backups, or automated database migrations in the pipeline.
 - MySQL moved from 8.0 to 8.4. Back up an existing 8.0 volume before recreating the database container.
@@ -121,4 +138,4 @@ docker build --target test .
 
 Application: [Tauseed Zaman](https://github.com/tauseedzaman) and upstream contributors.
 
-Deployment, pipeline, Linux fixes and security work: Nawaf Almatrafi. The later hardening changes were made with AI assistance, as recorded in the commit trailers.
+Deployment, pipeline, Linux fixes, security work and the framework upgrade: Nawaf Almatrafi. The later hardening changes were made with AI assistance, as recorded in the commit trailers.

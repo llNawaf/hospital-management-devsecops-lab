@@ -79,8 +79,7 @@
                          <div class="center"><button type="submit">Submit</button></div>
                       </div>
                       @if (session()->has('message'))
-                      <script> alert(' {{ session('message') }}') </script>
-
+                      <div class="alert alert-success" role="status">{{ session('message') }}</div>
                       @endif
                    </div>
                 </div>

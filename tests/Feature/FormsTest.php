@@ -118,6 +118,17 @@ class FormsTest extends TestCase
         $this->assertSame(0, Models\patient::count());
     }
 
+    public function test_records_without_a_photo_can_be_deleted(): void
+    {
+        $patient = $this->patient();
+        $employee = $this->employee();
+
+        Livewire::test(Admins\Patients::class)->call('delete', $patient->id);
+        Livewire::test(Admins\Employees::class)->call('delete', $employee->id);
+
+        $this->assertSame(0, Models\patient::count() + Models\employee::count());
+    }
+
     public function test_patient_photo_must_be_an_image(): void
     {
         Livewire::test(Admins\Patients::class)->call('show_create_form')

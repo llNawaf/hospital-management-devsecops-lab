@@ -158,10 +158,12 @@
                     {{ $slot }}
 
                     @yield('admin_content')
+            </div>
+            </div>
+            </div>
+            </div>
                     @livewireScripts
 
-                    <script src="{{ config('app.url') }}js/livewire-turbolinks.js"></script>
-                    <script src="{{ config('app.url') }}js/alpine.js"></script>
                     <script src="{{ config('app.url') }}assets/vendor/jquery/jquery.min.js"></script>
                     <script src="{{ config('app.url') }}assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
                     {{-- <script src="{{  config('app.url') }}assets/vendor/chartsjs/Chart.min.js"></script> --}}

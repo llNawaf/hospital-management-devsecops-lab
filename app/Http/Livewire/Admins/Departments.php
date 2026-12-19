@@ -121,7 +121,7 @@ class Departments extends Component
             $this->validate([
                 'photo' => 'image|max:3072',
             ]);
-            Storage::disk('public')->delete($department->photo_path);
+            Storage::disk('public')->delete(array_filter([$department->photo_path]));
             $department->photo_path = $this->storeImage();
         }
         $department->save();
@@ -142,7 +142,7 @@ class Departments extends Component
     public function delete($id)
     {
         $department = department::find($id);
-        Storage::disk('public')->delete($department->photo_path);
+        Storage::disk('public')->delete(array_filter([$department->photo_path]));
         $department->delete();
         session()->flash('message', 'Department Deleted Successfully.');
     }

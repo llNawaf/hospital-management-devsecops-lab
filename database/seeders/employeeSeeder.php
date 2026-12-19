@@ -29,7 +29,7 @@ class employeeSeeder extends Seeder
                     'qualification' => $faker->text(20),
                     'position' => $position,
                     'status' => $faker->randomElement(["active", "inactive"]),
-                    'image' => $faker->imageUrl(),
+                    'image' => null,
                 ]);
             }
         }

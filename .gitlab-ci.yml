@@ -24,7 +24,7 @@ secret_scan:
   script:
     - gitleaks git --redact --no-banner .
 
-# Laravel 8 is end of life, so advisories are reported without blocking the pipeline.
+# A new advisory in a production dependency fails the pipeline.
 dependency_audit:
   stage: test
   image: composer:2
@@ -32,7 +32,6 @@ dependency_audit:
     - Docker
   script:
     - composer audit --no-dev --locked
-  allow_failure: true
 
 check_docker:
   stage: build

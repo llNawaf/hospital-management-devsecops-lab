@@ -139,7 +139,7 @@ class Patients extends Component
         $patient->phone = $this->phone;
 
         if ($this->photo) {
-            Storage::disk('public')->delete($patient->photo_path);
+            Storage::disk('public')->delete(array_filter([$patient->photo_path]));
             $patient->photo_path = $this->storeImage();
 
         }
@@ -166,7 +166,7 @@ class Patients extends Component
     public function delete($id)
     {
         $patient = patient::find($id);
-        Storage::disk('public')->delete($patient->photo_path);
+        Storage::disk('public')->delete(array_filter([$patient->photo_path]));
         $patient->delete();
         session()->flash('message', 'Patient Deleted Successfully.');
     }

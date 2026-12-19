@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\BuildsHospitalData;
 use Tests\TestCase;
 
@@ -10,7 +11,7 @@ class AdminPagesTest extends TestCase
 {
     use BuildsHospitalData, RefreshDatabase;
 
-    public function adminPages(): array
+    public static function adminPages(): array
     {
         return array_map(fn ($path) => [$path], [
             'dashboard' => '/admin/dashboard', 'settings' => '/admin/settings', 'nurses' => '/admin/nurses',
@@ -22,7 +23,7 @@ class AdminPagesTest extends TestCase
         ]);
     }
 
-    /** @dataProvider adminPages */
+    #[DataProvider('adminPages')]
     public function test_admin_can_open_page(string $path): void
     {
         $this->room();
@@ -32,10 +33,16 @@ class AdminPagesTest extends TestCase
         $this->actingAs($this->userWithRole('admin'))->get($path)->assertOk();
     }
 
-    /** @dataProvider adminPages */
+    #[DataProvider('adminPages')]
     public function test_other_staff_are_refused(string $path): void
     {
         $this->actingAs($this->userWithRole('accountant'))->get($path)->assertForbidden();
+    }
+
+    public function test_admin_layout_loads_one_copy_of_livewire(): void
+    {
+        $this->actingAs($this->userWithRole('admin'))->get('/admin/dashboard')
+            ->assertDontSee('livewire-turbolinks.js')->assertDontSee('alpine.js');
     }
 
     public function test_public_pages_render(): void

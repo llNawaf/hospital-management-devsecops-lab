@@ -125,7 +125,7 @@ class Employees extends Component
         $image = $employ->image;
 
         if ($this->image) {
-            \Storage::delete($employ->image);
+            \Storage::disk('public')->delete(array_filter([$employ->image]));
             $image = $this->image->store('employees', 'public');
 
         }
@@ -154,7 +154,7 @@ class Employees extends Component
 
         if ($employ) {
             if ($employ->image) {
-                \Storage::delete($employ->image);
+                \Storage::disk('public')->delete(array_filter([$employ->image]));
             }
 
             $employ->delete();
