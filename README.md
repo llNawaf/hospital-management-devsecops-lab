@@ -92,6 +92,8 @@ The project arrived on Laravel 8, which is end of life.
 | Updated within Laravel 8 | 39 in 3 packages, including one critical |
 | Laravel 13 and Livewire 3 | none found (19 December 2026) |
 
+The repository also carried an unused Laravel Mix setup (no view loaded its output), and its lock file accounted for 65 `npm audit` findings. I removed it. The browser libraries the pages do load are old copies stored under `public/`, which neither audit covers: the public site bundles jQuery 1.12.4 and Bootstrap 3.3.7, both with published cross-site scripting advisories. Replacing them means reworking the theme, and it has not been done.
+
 The upgrade changed no database schema. Sessions from the old version are not carried over, so users sign in again. To roll back, redeploy the previous images; the database stays as it is.
 
 ## Run it locally
