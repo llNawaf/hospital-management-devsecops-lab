@@ -3,14 +3,36 @@ stages:
   - build
   - deploy
 
-test_php:
+# PHPUnit, including the access-control tests, inside the application image.
+unit_tests:
   stage: test
-  image: php:8.3-cli
+  image: docker:cli
   tags:
     - Docker
   script:
-    - php --version
-    - php -l artisan
+    - docker build --target test -t hospital-lab-test .
+
+secret_scan:
+  stage: test
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.30.1
+    entrypoint: [""]
+  tags:
+    - Docker
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - gitleaks git --redact --no-banner .
+
+# Laravel 8 is end of life, so advisories are reported without blocking the pipeline.
+dependency_audit:
+  stage: test
+  image: composer:2
+  tags:
+    - Docker
+  script:
+    - composer audit --no-dev --locked
+  allow_failure: true
 
 check_docker:
   stage: build
@@ -42,5 +64,13 @@ build_deploy:
     - docker compose -p hospital-lab build app nginx
     - docker compose -p hospital-lab up -d --no-deps --no-build --pull never app nginx
     - docker compose -p hospital-lab ps
+    # Smoke test: a page rendered by PHP through NGINX must answer.
+    - |
+      docker compose -p hospital-lab exec -T nginx sh -c '
+        for i in $(seq 1 15); do
+          wget -q -O /dev/null http://127.0.0.1/login && echo "Smoke test passed" && exit 0
+          sleep 2
+        done
+        echo "Smoke test failed"; exit 1'
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'

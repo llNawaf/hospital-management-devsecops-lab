@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Minified upstream vendor assets (false positives)"
+paths = ["public/vendor/"]
