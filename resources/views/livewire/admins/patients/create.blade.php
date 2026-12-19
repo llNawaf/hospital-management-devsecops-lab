@@ -108,7 +108,7 @@
                             <br>
                             <div wire:loading wire:target="photo">{{ __('Uploading...') }}</div><br>
 
-                            @if ($photo)
+                            @if ($photo && $photo->isPreviewable())
                                 {{ __('Photo Preview:') }}<br>
                                 <img width="20%" height="20%" src="{{ $photo->temporaryUrl() }}">
                             @endif

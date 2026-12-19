@@ -21,7 +21,7 @@ class Appointmentform extends Component
             'email' => 'required|email',
             'stime' => 'required',
             'phone' => 'required|numeric|max:10000000000000',
-            'doctor' => 'required',
+            'doctor' => 'required|exists:doctors,id',
             'address' => 'required',
             'message' => 'required|max:550',
             ]);
@@ -32,7 +32,7 @@ class Appointmentform extends Component
             'phone'         => $this->phone,
             'stime'       => $this->stime,
             'address'       => $this->address,
-            'doctor'       => $this->doctor,
+            'doctor_id'    => $this->doctor,
             'message' => $this->message,
         ]);
 

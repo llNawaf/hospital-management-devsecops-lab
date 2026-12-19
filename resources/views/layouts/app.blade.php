@@ -106,7 +106,6 @@
                         </ul>
                     </div>
                 </nav>
-                @livewire('search')
             </div>
         </div>
     </header>

@@ -23,47 +23,35 @@
 
                         <div class="form-group">
                             <label for="patient">Select Patient</label>
-                            <select name="patient" wire:model.lazy="patient" class="form-control" required>
-                                @forelse ($patients as $patient)
-                                    <option value="{{ $patient->id }}">{{ $patient->name }}</option>
-                                @empty
-                                    <option value="">No Fatient Found!</option>
-                                @endforelse
+                            <select id="patient" wire:model.lazy="patient" class="form-control" required>
+                                <option value="">Choose patient</option>
+                                @foreach ($patients as $option)
+                                    <option value="{{ $option->id }}">{{ $option->name }}</option>
+                                @endforeach
                             </select>
                             @error('patient')
                                 <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="form-group">
-                            <label for="Nurse">Select Nurse</label>
-                            <select name="Nurse" wire:model.lazy="nurse" class="form-control" required>
-                                @forelse ($nurses as $nurse)
-                                    <option value="{{ $nurse->id }}">{{ $nurse->name }}</option>
-                                @empty
-                                    <option value="">No Nurse Found!</option>
-                                @endforelse
-                            </select>
-                            @error('nurse')
-                                <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-
-                        <div class="form-group">
-                            <label for="Doctor">Select Doctor</label>
-                            <select name="Doctor" wire:model.lazy="doctor" class="form-control" required>
-                                @forelse ($doctors as $doctor)
-                                    <option value="{{ $doctor->id }}">{{ $doctor->name }}</option>
-                                @empty
-                                    <option value="">No Doctor Found!</option>
-                                @endforelse
+                            <label for="doctor">Select Doctor</label>
+                            <select id="doctor" wire:model.lazy="doctor" class="form-control" required>
+                                <option value="">Choose doctor</option>
+                                @foreach ($doctors as $option)
+                                    <option value="{{ $option->id }}">{{ optional($option->employ)->name }}</option>
+                                @endforeach
                             </select>
                             @error('doctor')
                                 <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
                             @enderror
                         </div>
-
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" wire:model.lazy="description" class="form-control" maxlength="255" required />
+                            @error('description')
+                                <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
+                            @enderror
+                        </div>
                         <div class="form-group">
                             <label for="end_time">Start Time Of Appointment</label>
                             <input type="datetime-local" name="end_time" class="form-control"
@@ -92,15 +80,16 @@
 
                     <div class="text-capitalize bg-dark p-2 shadow mb-3 text-center text-lg text-light rounded">
                         {{ __('All  appointments') }}</div>
-                    <table class="table table-hover" style="" id="">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>Patient</th>
-                                <th>Prep Nurse</th>
                                 <th>Doctor</th>
-                                <th>Start Schduled Time</th>
-                                <th>End Time</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Description</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -108,12 +97,12 @@
                             @forelse ($appointments as $appointment)
                                 <tr>
                                     <td>{{ $appointment->id }}</td>
-                                    <td>{{ $appointment->patient_id }}</td>
-                                    <td>{{ $appointment->nurse_id }}</td>
-                                    <td>{{ $appointment->doctor_id }}</td>
+                                    <td>{{ optional($appointment->patient)->name }}</td>
+                                    <td>{{ optional(optional($appointment->doctor)->employ)->name }}</td>
                                     <td>{{ $appointment->intime }}</td>
                                     <td>{{ $appointment->outtime }}</td>
-                                    <td>{{ $appointment->created_at }}</td>
+                                    <td>{{ $appointment->description }}</td>
+                                    <td>{{ ucfirst($appointment->status) }}</td>
                                     <td class="text-right">
                                         <button wire:click="edit({{ $appointment->id }})"
                                             class="btn btn-outline-info btn-rounded"><i class="fas fa-pen"></i></button>
@@ -124,13 +113,8 @@
                                     </td>
                                 </tr>
                             @empty
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
-                                <td class="text-warning">{{ __('Null') }}</td>
+                                <tr>
+                                    <td colspan="8" class="text-muted">No appointments yet.</td>
                                 </tr>
                             @endforelse
                         </tbody>

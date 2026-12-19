@@ -23,79 +23,44 @@ class Birthreport extends Component
     public $patient;
     public $details;
     public $doctor;
-
+    public $gender;
     public $edit_birth_report_id;
     public $button_text = "Add New Birth Report";
 
-
-
     public function add_birthreport()
     {
-        if ($this->edit_birth_report_id) {
-
-            $this->update($this->edit_birth_report_id);
-
-        }else{
-            $this->validate([
-                'patient' => 'required',
-                'doctor' => 'required',
-                'details' => 'required',
-                ]);
-
-            ModelsBirthreport::create([
-                'patient'          => $this->patient,
-                'description'         => $this->details,
-                'doctor'         => $this->doctor,
-            ]);
-
-            $this->patient="";
-            $this->details="";
-            $this->doctor="";
-
-            session()->flash('message', 'Birth Report Created successfully.');
-        }
-
-    }
-
-
-     public function edit($id)
-    {
-        $birthreport = ModelsBirthreport::findOrFail($id);
-        $this->edit_birth_report_id = $id;
-        $this->patient = $birthreport->patient;
-        $this->details = $birthreport->description;
-        $this->doctor = $birthreport->doctor;
-
-        $this->button_text="Update Birth Report";
-    }
-
-    public function update($id)
-    {
         $this->validate([
-                'patient' => 'required',
-                'details' => 'required',
-                'doctor' => 'required',
-            ]);
+            'patient' => 'required|exists:patients,id',
+            'doctor' => 'required|exists:doctors,id',
+            'gender' => 'required|in:female,male',
+            'details' => 'required|string|max:255',
+        ]);
 
-        $birthreport = ModelsBirthreport::findOrFail($id);
-        $birthreport->patient = $this->patient;
-        $birthreport->description = $this->details;
-        $birthreport->doctor = $this->doctor;
+        $report = $this->edit_birth_report_id
+            ? ModelsBirthreport::findOrFail($this->edit_birth_report_id)
+            : new ModelsBirthreport();
+        $report->patient_id = $this->patient;
+        $report->doctor_id = $this->doctor;
+        $report->gender = $this->gender;
+        $report->description = $this->details;
+        $report->save();
 
-        $birthreport->save();
+        session()->flash('message', $this->edit_birth_report_id ? 'Birth Report Updated Successfully.' : 'Birth Report Created successfully.');
+        $this->reset();
+    }
 
-        $this->patient="";
-        $this->details="";
-        $this->doctor="";
-        $this->edit_birth_report_id="";
+    public function edit($id)
+    {
+        $report = ModelsBirthreport::findOrFail($id);
+        $this->edit_birth_report_id = $id;
+        $this->patient = $report->patient_id;
+        $this->doctor = $report->doctor_id;
+        $this->gender = $report->gender;
+        $this->details = $report->description;
+        $this->button_text = "Update Birth Report";
+    }
 
-        session()->flash('message', 'Birth Report Updated Successfully.');
-
-        $this->button_text = "Add New Birth Report";
-
-}
-
-     public function delete($id)
+    public function delete($id)
     {
         ModelsBirthreport::findOrFail($id)->delete();
         session()->flash('message', 'Birthreport Deleted Successfully.');
@@ -103,9 +68,9 @@ class Birthreport extends Component
 
     public function render()
     {
-        return view('livewire.admins.birthreport',[
-            'BirthReports' => ModelsBirthreport::latest()->paginate(10),
-            'doctors' => doctor::all(),
+        return view('livewire.admins.birthreport', [
+            'BirthReports' => ModelsBirthreport::with(['patient', 'doctor.employ'])->latest()->paginate(10),
+            'doctors' => doctor::with('employ')->get(),
             'patients' => patient::all(),
         ])->layout('admins.layouts.app');
     }

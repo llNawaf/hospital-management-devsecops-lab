@@ -27,7 +27,7 @@
                             <select name="patient" wire:model.lazy="patient" class="form-control" required>
                                 <option value="" selected>Choose Patient</option>
                                 @forelse ($patients as $patient)
-                                    <option value="{{ $patient->name }}">{{ $patient->name }}</option>
+                                    <option value="{{ $patient->id }}">{{ $patient->name }}</option>
                                 @empty
                                     <option value="" class="text-warning">No Patient Found!</option>
                                 @endforelse
@@ -38,6 +38,17 @@
                             @enderror
                         </div>
 
+                        <div class="form-group">
+                            <label for="gender">Child's gender</label>
+                            <select id="gender" wire:model.lazy="gender" class="form-control" required>
+                                <option value="">Choose</option>
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                            </select>
+                            @error('gender')
+                                <span class="text-red-500 text-danger text-xs">{{ $message }}</span>
+                            @enderror
+                        </div>
                         <div class="form-group">
                             <label for="Details">Details</label>
                             <textarea name="Details" id="Details" wire:model.lazy="details" placeholder="Enter Birth Details" class="form-control"
@@ -52,7 +63,7 @@
                             <select name="Docter" class="form-control" wire:model.lazy="doctor" required>
                                 <option value="" selected>Choose Doctor</option>
                                 @forelse ($doctors as $doctor)
-                                    <option value="{{ $doctor->name }}">{{ $doctor->name }}</option>
+                                    <option value="{{ $doctor->id }}">{{ optional($doctor->employ)->name }}</option>
                                 @empty
                                     <option value="" class="text-warning">No Doctor Found!</option>
                                 @endforelse
@@ -83,9 +94,10 @@
                             @forelse ($BirthReports as $BirthReport)
                                 <tr>
                                     <td>{{ $BirthReport->id }}</td>
-                                    <td>{{ $BirthReport->patient }}</td>
+                                    <td>{{ optional($BirthReport->patient)->name }}</td>
                                     <td>{{ $BirthReport->description }}</td>
-                                    <td>{{ $BirthReport->doctor }}</td>
+                                    <td>{{ optional(optional($BirthReport->doctor)->employ)->name }}</td>
+                                    <td>{{ $BirthReport->created_at->toDateString() }}</td>
                                     <td class="text-right">
                                         <button wire:click="edit({{ $BirthReport->id }})"
                                             class="btn btn-outline-info btn-rounded"><i class="fas fa-pen"></i></button>

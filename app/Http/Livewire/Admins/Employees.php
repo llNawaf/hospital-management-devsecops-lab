@@ -75,7 +75,7 @@ class Employees extends Component
             "qualification" => "required|string",
             "position" => "required|string|in:nurse,doctor,accountant,pharmacist,receptionist,cleaner,security,other",
             "status" => "required|string|in:active,inactive",
-            "image" => "required|image|mimes:jpeg,png,jpg,gif,svg|max:2048"
+            "image" => "required|image|mimes:jpeg,png,jpg,gif|max:2048"
         ]);
 
         $image = $this->image->store('employees', 'public');
@@ -118,7 +118,7 @@ class Employees extends Component
             "qualification" => "required|string",
             "position" => "required|string|in:nurse,doctor,accountant,pharmacist,receptionist,cleaner,security,other",
             "status" => "required|string|in:active,inactive",
-            "image" => "nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048"
+            "image" => "nullable|image|mimes:jpeg,png,jpg,gif|max:2048"
         ]);
 
         $employ = employee::find($this->_edit_employ_id);

@@ -75,7 +75,7 @@ class Patients extends Component
                 'gender' => 'required',
                 'age' => 'required',
                 'bloodgroup' => 'nullable',
-                'photo' => 'nullable|max:3072',
+                'photo' => 'nullable|image|max:3072',
             ]);
 
             patient::create([
@@ -127,7 +127,7 @@ class Patients extends Component
             'gender' => 'required',
             'age' => 'required',
             'bloodgroup' => 'nullable',
-            'photo' => 'nullable|max:3072',
+            'photo' => 'nullable|image|max:3072',
         ]);
 
         $patient = patient::findOrFail($id);

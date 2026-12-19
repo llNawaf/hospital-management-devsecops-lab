@@ -49,7 +49,7 @@
                                     aria-valuenow="progress" x-bind:value="progress"></progress>
                             </div>
                             <small class="text-muted">The photo must have 0x0 size</small>
-                            @if ($photo)
+                            @if ($photo && $photo->isPreviewable())
                                 <br>Photo Preview:<br>
                                 <img width="20%" height="20%" src="{{ $photo->temporaryUrl() }}">
                             @endif

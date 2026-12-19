@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire;
 
+use App\Models\subscriber;
 use Livewire\Component;
 use App\Models\subscriber as submodel;
 
@@ -13,7 +14,7 @@ class Subscribe extends Component
     public function add_subscriber()
     {
         $this->validate([
-            'email' => 'required|email|unique:subscribers,email,except,id',
+            'email' => 'required|email|unique:subscribers,email',
         ]);
 
         subscriber::create([

@@ -55,11 +55,10 @@
                    <div class="row">
                       <div class="form-group">
                          <select wire:model.lazy="doctor" name="doctor"  class="form-control">
-                          @forelse (\App\Models\doctor::all() as $doctor)
-                            <option value="{{ $doctor->name }}">{{ $doctor->name }}</option>
-                          @empty
-                           <option>No Doctor Found!</option>
-                          @endforelse
+                          <option value="">Choose a doctor</option>
+                          @foreach (\App\Models\doctor::with('employ')->get() as $option)
+                            <option value="{{ $option->id }}">{{ optional($option->employ)->name }}</option>
+                          @endforeach
                          </select>
 
                          @error('doctor') <span class="text-red-500 text-danger text-xs">{{ $message }}</span> @enderror
