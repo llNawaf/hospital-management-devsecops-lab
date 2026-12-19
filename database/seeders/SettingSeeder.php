@@ -73,7 +73,7 @@ class SettingSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
-            \App\Models\Settings::firstOrCreate($setting);
+            \App\Models\settings::firstOrCreate($setting);
         }
     }
 }

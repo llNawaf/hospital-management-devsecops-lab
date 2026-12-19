@@ -2,7 +2,7 @@
 
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
    @php
-    $settings = \App\Models\Settings::pluck('value', 'key')->toArray();
+    $settings = \App\Models\settings::pluck('value', 'key')->toArray();
 @endphp
 <head>
     <meta charset="utf-8">
@@ -20,7 +20,7 @@
     <!-- Mobile Metas -->
     <meta name="viewport" content="initial-scale=1, maximum-scale=1">
     <!-- Site Icons -->
-    <link rel="shortcut icon" href="{{ config('app.url') . 'storage/' . $settings["icon"]}} " type="image/x-icon" />
+    <link rel="shortcut icon" href="{{ config('app.url') . 'storage/' . ($settings["icon"] ?? 'icon.png') }} " type="image/x-icon" />
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{{ config('app.url') }}css/bootstrap.min.css">
@@ -52,7 +52,7 @@
         <div class="header-top wow fadeIn">
             <div class="container">
                 <a class="navbar-brand" href="{{ url('/') }}"><img
-                        src="{{ config('app.url') . 'storage/' . $settings["logo"] }}"
+                        src="{{ config('app.url') . 'storage/' . ($settings["logo"] ?? 'logo.png') }}"
                         alt="logo image "></a>
                 <div class="right-header">
                     <div class="header-info">
@@ -119,7 +119,7 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="logo padding">
-                        <a href="{{ url('/') }}"><img src="{{ 'storage/'.$settings["logo"] ??  config("app.url").'images/logo.png' }}"
+                        <a href="{{ url('/') }}"><img src="{{ 'storage/'.($settings["logo"] ?? 'logo.png') }}"
                                 alt=""></a>
                         <p>{{ $settings["description"] ?? 'hi this isLocavore pork belly scen ester pine est chill wave microdosing pop uple itarian cliche artisan.' }}
                         </p>
